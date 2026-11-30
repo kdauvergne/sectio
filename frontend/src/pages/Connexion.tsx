@@ -11,6 +11,7 @@ import { Input } from "@/components/ui/input";
 import { useAuth } from "@/contexts/AuthContext";
 import { schemaConnexion } from "@/schemas/auth";
 import { useForm } from "@tanstack/react-form";
+import { isAxiosError } from "axios";
 import { useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 
@@ -30,8 +31,12 @@ export function Connexion() {
       try {
         await seConnecter(value.email, value.password);
         navigate(destination, { replace: true });
-      } catch {
-        setErreurServeur("E-mail ou mot de passe incorrect.");
+      } catch (erreur) {
+        setErreurServeur(
+          isAxiosError(erreur) && erreur.response?.status === 429
+            ? "Trop de tentatives. Réessayez dans une minute."
+            : "E-mail ou mot de passe incorrect.",
+        );
       }
     },
   });

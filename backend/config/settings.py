@@ -164,6 +164,15 @@ REST_FRAMEWORK = {
     "DEFAULT_PAGINATION_CLASS": "rest_framework.pagination.PageNumberPagination",
     "PAGE_SIZE": 20,
     "DEFAULT_SCHEMA_CLASS": "drf_spectacular.openapi.AutoSchema",
+    "DEFAULT_THROTTLE_CLASSES": ["rest_framework.throttling.ScopedRateThrottle"],
+    "DEFAULT_THROTTLE_RATES": {
+        "connexion": "10/min",
+        "inscription": "5/hour",
+        "reinitialisation": "5/hour",
+    },
+    # None (défaut DRF) identifie le client par X-Forwarded-For, que n'importe
+    # qui peut forger : 0 = REMOTE_ADDR, 1 derrière le proxy de l'hébergeur.
+    "NUM_PROXIES": int(os.getenv("DRF_NUM_PROXIES", "0")),
 }
 
 MEDIA_URL = "media/"
