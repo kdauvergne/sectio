@@ -1,11 +1,24 @@
 from django.contrib.auth import get_user_model
 from django.contrib.auth.password_validation import validate_password
 from django.contrib.auth.tokens import default_token_generator
+from django.db import transaction
 from django.utils.encoding import force_str
 from django.utils.http import urlsafe_base64_decode
 from rest_framework import serializers
+from rest_framework_simplejwt.token_blacklist.models import (
+    BlacklistedToken,
+    OutstandingToken,
+)
 
 from .models import Utilisateur
+
+
+def revoquer_sessions(utilisateur):
+    jetons = OutstandingToken.objects.filter(user=utilisateur)
+    BlacklistedToken.objects.bulk_create(
+        [BlacklistedToken(token=jeton) for jeton in jetons],
+        ignore_conflicts=True,  # jetons déjà révoqués (déconnexion, rotation)
+    )
 
 
 class InscriptionSerializer(serializers.ModelSerializer):
@@ -57,5 +70,7 @@ class ResetPasswordSerializer(serializers.Serializer):
 
     def save(self, **kwargs):
         utilisateur = self.validated_data["utilisateur"]  # type: ignore[index]
-        utilisateur.set_password(self.validated_data["new_password"])  # type: ignore[index]
-        utilisateur.save()
+        with transaction.atomic():
+            utilisateur.set_password(self.validated_data["new_password"])  # type: ignore[index]
+            utilisateur.save()
+            revoquer_sessions(utilisateur)
