@@ -25,10 +25,13 @@ from .serializers import (
 
 class InscriptionView(generics.CreateAPIView):
     serializer_class = InscriptionSerializer
+    throttle_scope = "inscription"
     permission_classes = [permissions.AllowAny]  # noqa: RUF012
 
 
 class ConnexionView(TokenObtainPairView):
+    throttle_scope = "connexion"
+
     @method_decorator(ensure_csrf_cookie)
     def post(self, request, *args, **kwargs):
         reponse = super().post(request, *args, **kwargs)
@@ -85,6 +88,7 @@ class MonCompteView(generics.RetrieveAPIView):
 
 class DemandeResetPasswordView(APIView):
     permission_classes = [permissions.AllowAny]  # noqa: RUF012
+    throttle_scope = "reinitialisation"
 
     @extend_schema(request=DemandeResetPasswordSerializer, responses={200: None})
     def post(self, request):
@@ -110,6 +114,7 @@ class DemandeResetPasswordView(APIView):
 
 class ResetPasswordView(APIView):
     permission_classes = [permissions.AllowAny]  # noqa: RUF012
+    throttle_scope = "reinitialisation"
 
     @extend_schema(request=ResetPasswordSerializer, responses={200: None})
     def post(self, request):
