@@ -18,7 +18,7 @@ class ProjetSerializer(serializers.ModelSerializer):
             "fyk",
             "classe_exposition",
         ]
-        read_only_fields = ["date_creation"]  # noqa: RUF012
+        read_only_fields = ["date_creation", "membres"]  # noqa: RUF012
 
 
 class BatimentSerializer(serializers.ModelSerializer):

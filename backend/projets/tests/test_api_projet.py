@@ -35,11 +35,7 @@ def test_creation_projet(client, utilisateur):
 
     reponse = client.post(
         "/api/projets/",
-        {
-            "nom": "Résidence Garonne",
-            "classe_exposition": "XC1",
-            "membres": [utilisateur.pk],
-        },
+        {"nom": "Résidence Garonne", "classe_exposition": "XC1"},
         content_type="application/json",
     )
 
@@ -83,6 +79,38 @@ def test_detail_projet_etranger_renvoie_404(client, utilisateur, autre_utilisate
     reponse = client.get(f"/api/projets/{projet.pk}/")
 
     assert reponse.status_code == 404
+
+
+@pytest.mark.django_db
+def test_membres_non_modifiables_par_patch(client, utilisateur, autre_utilisateur):
+    projet = Projet.objects.create(nom="Partagé", classe_exposition="XC1")
+    projet.membres.add(utilisateur, autre_utilisateur)
+
+    client.force_login(utilisateur)
+    client.patch(
+        f"/api/projets/{projet.pk}/",
+        {"membres": [utilisateur.pk]},
+        content_type="application/json",
+    )
+
+    assert set(projet.membres.all()) == {utilisateur, autre_utilisateur}
+
+
+@pytest.mark.django_db
+def test_creation_ignore_les_membres_fournis(client, utilisateur, autre_utilisateur):
+    client.force_login(utilisateur)
+    client.post(
+        "/api/projets/",
+        {
+            "nom": "Intrus",
+            "classe_exposition": "XC1",
+            "membres": [autre_utilisateur.pk],
+        },
+        content_type="application/json",
+    )
+
+    projet = Projet.objects.get(nom="Intrus")
+    assert set(projet.membres.all()) == {utilisateur}
 
 
 @pytest.mark.django_db
