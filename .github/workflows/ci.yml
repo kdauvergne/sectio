@@ -1,0 +1,134 @@
+name: CI
+
+# push sur toutes les branches pour que gitleaks scanne chaque commit poussé ;
+# les autres jobs ne tournent que sur main et sur les PR (voir leurs `if`).
+on:
+  push:
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
+jobs:
+  secrets:
+    name: Détection de secrets (gitleaks)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0 # historique complet : gitleaks scanne les commits, pas seulement les fichiers
+
+      - uses: gitleaks/gitleaks-action@v3
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  moteur:
+    name: Moteur (Python ${{ matrix.python-version }})
+    if: github.event_name == 'pull_request' || github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+
+    defaults:
+      run:
+        working-directory: moteur
+
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.12", "3.13", "3.14"]
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      - name: Installer Poetry
+        run: pipx install poetry
+
+      - name: Installer les dépendances
+        run: poetry install --with dev
+
+      - name: Lint (Ruff)
+        run: poetry run ruff check .
+
+      - name: Format (Ruff)
+        run: poetry run ruff format --check .
+
+      - name: Tests (pytest)
+        run: poetry run pytest
+
+  backend:
+    name: Backend
+    if: github.event_name == 'pull_request' || github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+
+    defaults:
+      run:
+        working-directory: backend
+
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_DB: sectio
+          POSTGRES_USER: sectio_user
+          POSTGRES_PASSWORD: motdepasse
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.14"
+
+      - name: Installer Poetry
+        run: pipx install poetry
+
+      - name: Installer les dépendances
+        run: poetry install
+
+      - name: Tests (pytest)
+        env:
+          DJANGO_SECRET_KEY: cle-de-test
+          DJANGO_DEBUG: "False"
+          POSTGRES_DB: sectio
+          POSTGRES_USER: sectio_user
+          POSTGRES_PASSWORD: motdepasse
+          POSTGRES_HOST: localhost
+          POSTGRES_PORT: "5432"
+        run: poetry run pytest
+
+  frontend:
+    name: Frontend (lint et build)
+    if: github.event_name == 'pull_request' || github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+
+    defaults:
+      run:
+        working-directory: frontend
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Installer les dépendances
+        run: npm ci
+
+      - name: Lint (oxlint)
+        run: npm run lint
+
+      - name: Build (tsc + vite)
+        run: npm run build
