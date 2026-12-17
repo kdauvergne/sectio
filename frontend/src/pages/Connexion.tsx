@@ -1,8 +1,8 @@
+import { EnteteAuth } from "@/components/layout/EnteteAuth";
 import { Button } from "@/components/ui/button";
 
 import {
   Field,
-  FieldDescription,
   FieldError,
   FieldGroup,
   FieldLabel,
@@ -21,7 +21,8 @@ export function Connexion() {
   const emplacement = useLocation();
   const [erreurServeur, setErreurServeur] = useState<string | null>(null);
 
-  const destination = (emplacement.state as { de?: string } | null)?.de ?? "/projets";
+  const destination =
+    (emplacement.state as { de?: string } | null)?.de ?? "/projets";
 
   const formConnexion = useForm({
     defaultValues: { email: "", password: "" },
@@ -42,13 +43,10 @@ export function Connexion() {
   });
 
   return (
-    <div className="w-full max-w-sm">
-      <div className="text-center mb-8 space-y-2 ">
-        <p className="text-3xl font-semibold">Connectez-vous</p>
-        <p className="text-muted-foreground text-sm">
-          Reprenez vos projets et notes de calculs en cours.{" "}
-        </p>
-      </div>
+    <>
+      <EnteteAuth titre="Connectez-vous à Sectio">
+        Pas encore de compte ? <Link to="/inscription">Inscrivez-vous</Link>
+      </EnteteAuth>
 
       <form
         onSubmit={(e) => {
@@ -89,7 +87,15 @@ export function Connexion() {
                 field.state.meta.isTouched && !field.state.meta.isValid;
               return (
                 <Field data-invalid={estInvalide}>
-                  <FieldLabel htmlFor={field.name}>Mot de passe</FieldLabel>
+                  <div className="flex items-center justify-between gap-2">
+                    <FieldLabel htmlFor={field.name}>Mot de passe</FieldLabel>
+                    <Link
+                      to="/mot-de-passe-oublie"
+                      className="text-sm hover:underline"
+                    >
+                      Mot de passe oublié ?
+                    </Link>
+                  </div>
                   <Input
                     id={field.name}
                     name={field.name}
@@ -112,14 +118,6 @@ export function Connexion() {
               {erreurServeur}
             </p>
           )}
-          <Button
-            type="button"
-            variant={"link"}
-            onClick={() => navigate("/mot-de-passe-oublie")}
-            className="ml-auto text-secondary inline-block text-sm underline-offset-4 hover:underline cursor-pointer"
-          >
-            Mot de passe oublié ?
-          </Button>
           <formConnexion.Subscribe
             selector={(etat) => etat.isSubmitting}
             children={(envoiEnCours) => (
@@ -132,12 +130,8 @@ export function Connexion() {
               </Button>
             )}
           />
-
-          <FieldDescription className="text-center">
-            Pas encore de compte ? <Link to="/inscription">Inscrivez-vous</Link>
-          </FieldDescription>
         </FieldGroup>
       </form>
-    </div>
+    </>
   );
 }

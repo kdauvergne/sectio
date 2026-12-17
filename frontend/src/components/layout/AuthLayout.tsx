@@ -1,26 +1,16 @@
-import { Outlet } from "react-router-dom";
-import { Square } from "lucide-react";
+import { Link, Outlet } from "react-router-dom";
 
 export function AuthLayout() {
   return (
-    <div className="grid min-h-svh lg:grid-cols-2">
-      <div className="bg-secondary text-secondary-foreground hidden flex-col justify-between p-10 lg:flex">
-        <div className="flex items-center gap-2 text-lg font-medium">
-          <Square className="size-5" />
-          <strong>Sectio</strong>
-        </div>
-
-        <blockquote className="space-y-3">
-          <p className="text-4xl leading-snug font-bold">
-            Le dimensionnement n'a jamais été aussi facile.
-          </p>
-          <footer className="text-sm opacity-70">
-            Dimensionnement de poteaux en béton armé - Eurocode 2
-          </footer>
-        </blockquote>
-      </div>
-      <div className="flex items-center justify-center p-6 lg:p-10">
-        {/* ROUTES */}
+    <div className="flex min-h-svh flex-col items-center justify-center gap-6 p-6 md:p-10">
+      <div className="flex w-full max-w-sm flex-col gap-6">
+        <Link
+          to="/"
+          className="flex items-center gap-2 self-center text-xl font-extrabold hover:text-secondary"
+        >
+          <span className="size-3.5 rounded-[3px] bg-primary" />
+          Sectio
+        </Link>
         <Outlet />
       </div>
     </div>

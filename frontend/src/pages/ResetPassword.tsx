@@ -1,21 +1,15 @@
 import { useSearchParams } from "react-router-dom";
 
 import { Alert, AlertDescription } from "@/components/ui/alert";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+import { EnteteAuth } from "@/components/layout/EnteteAuth";
 
-import { EyeIcon, EyeOffIcon, LockIcon } from "lucide-react";
+import { EyeIcon, EyeOffIcon } from "lucide-react";
 
 import { resetPassword } from "@/api/auth";
 import { Button } from "@/components/ui/button";
 import {
   Field,
+  FieldDescription,
   FieldError,
   FieldGroup,
   FieldLabel,
@@ -77,158 +71,132 @@ export function ReinitialiserMotDePasse() {
   }
 
   return (
-    <div className="grid min-h-svh place-items-center">
-      <div className="w-full max-w-sm">
-        <Card className="m-auto max-w-md bg-white ring-0">
-          <CardHeader className="space-y-1">
-            <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full">
-              <LockIcon className="text-primary h-6 w-6" />
-            </div>
-            <CardTitle className="text-center text-2xl">
-              Réinitialisez votre mot de passe
-            </CardTitle>
-            <CardDescription className="text-center">
-              Créez un nouveau mot de passe
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            {isSubmitted ? (
-              <Alert className="bg-green-50 text-green-800 dark:bg-green-900 dark:text-green-300">
-                <AlertDescription>
-                  Votre mot de passe a bien été réinitialisé. Vous pouvez
-                  maintenant{" "}
-                  <Link to="/connexion" className="font-medium underline">
-                    accéder à votre compte
-                  </Link>{" "}
-                  avec vos identifiants.
-                </AlertDescription>
-              </Alert>
-            ) : (
-              <form
-                onSubmit={(e) => {
-                  e.preventDefault();
-                  formResetPwd.handleSubmit();
-                }}
-              >
-                <FieldGroup>
-                  <formResetPwd.Field name="new_password">
-                    {(field) => {
-                      const estInvalide =
-                        field.state.meta.isTouched && !field.state.meta.isValid;
-                      return (
-                        <Field data-invalid={estInvalide}>
-                          <FieldLabel htmlFor={field.name}>
-                            Nouveau mot de passe
-                          </FieldLabel>
-                          <div className="relative">
-                            <Input
-                              id={field.name}
-                              name={field.name}
-                              placeholder="••••••••••••••••"
-                              type={isPasswordVisible ? "text" : "password"}
-                              autoComplete="new-password"
-                              value={field.state.value}
-                              onBlur={field.handleBlur}
-                              onChange={(e) =>
-                                field.handleChange(e.target.value)
-                              }
-                              aria-invalid={estInvalide}
-                            />
-                            <Button
-                              type="button"
-                              variant="ghost"
-                              size="icon"
-                              className="text-muted-foreground absolute top-0 right-0 h-full px-3 py-2"
-                              onClick={togglePasswordVisibility}
-                            >
-                              {isPasswordVisible ? (
-                                <EyeOffIcon className="h-4 w-4" />
-                              ) : (
-                                <EyeIcon className="h-4 w-4" />
-                              )}
-                              <span className="sr-only">
-                                Afficher le mot de passe
-                              </span>
-                            </Button>
-                          </div>
-                          {estInvalide && (
-                            <FieldError errors={field.state.meta.errors} />
-                          )}
-                        </Field>
-                      );
-                    }}
-                  </formResetPwd.Field>
-                  <formResetPwd.Field name="confirmPassword">
-                    {(field) => {
-                      const estInvalide =
-                        field.state.meta.isTouched && !field.state.meta.isValid;
-                      return (
-                        <Field data-invalid={estInvalide}>
-                          <FieldLabel htmlFor={field.name}>
-                            Confirmer le mot de passe
-                          </FieldLabel>
-                          <div className="relative">
-                            <Input
-                              id={field.name}
-                              name={field.name}
-                              placeholder="••••••••••••••••"
-                              type={
-                                isConfirmPasswordVisible ? "text" : "password"
-                              }
-                              autoComplete="new-password"
-                              value={field.state.value}
-                              onBlur={field.handleBlur}
-                              onChange={(e) =>
-                                field.handleChange(e.target.value)
-                              }
-                              aria-invalid={estInvalide}
-                            />
-                            <Button
-                              type="button"
-                              variant="ghost"
-                              size="icon"
-                              className="text-muted-foreground absolute top-0 right-0 h-full px-3 py-2"
-                              onClick={toggleConfirmPasswordVisibility}
-                            >
-                              {isConfirmPasswordVisible ? (
-                                <EyeOffIcon className="h-4 w-4" />
-                              ) : (
-                                <EyeIcon className="h-4 w-4" />
-                              )}
-                              <span className="sr-only">
-                                Afficher la confirmation du mot de passe
-                              </span>
-                            </Button>
-                          </div>
-                          {estInvalide && (
-                            <FieldError errors={field.state.meta.errors} />
-                          )}
-                        </Field>
-                      );
-                    }}
-                  </formResetPwd.Field>
-                </FieldGroup>
-                {erreurServeur && (
-                  <p role="alert" className="text-destructive text-sm">
-                    {erreurServeur}
-                  </p>
-                )}
-                <Button type="submit" className="w-full mt-5">
-                  Réinitialiser le mot de passe
-                </Button>
-              </form>
-            )}
-          </CardContent>
-          <CardFooter className="flex justify-center">
-            <p className="text-muted-foreground text-sm">
-              Vous vous souvenez de votre mot de passe ?{" "}
-              <Link to="/connexion" className="text-primary underline">
-                Connectez-vous
-              </Link>
+    <>
+      <EnteteAuth titre="Réinitialisez votre mot de passe">
+        Choisissez un nouveau mot de passe, 12 caractères minimum.
+      </EnteteAuth>
+      {isSubmitted ? (
+        <Alert className="bg-green-50 text-green-800 dark:bg-green-900 dark:text-green-300">
+          <AlertDescription>
+            Votre mot de passe a bien été réinitialisé. Vous pouvez maintenant{" "}
+            <Link to="/connexion" className="font-medium underline">
+              accéder à votre compte
+            </Link>{" "}
+            avec vos identifiants.
+          </AlertDescription>
+        </Alert>
+      ) : (
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            formResetPwd.handleSubmit();
+          }}
+        >
+          <FieldGroup>
+            <formResetPwd.Field name="new_password">
+              {(field) => {
+                const estInvalide =
+                  field.state.meta.isTouched && !field.state.meta.isValid;
+                return (
+                  <Field data-invalid={estInvalide}>
+                    <FieldLabel htmlFor={field.name}>
+                      Nouveau mot de passe
+                    </FieldLabel>
+                    <div className="relative">
+                      <Input
+                        id={field.name}
+                        name={field.name}
+                        placeholder="••••••••••••••••"
+                        type={isPasswordVisible ? "text" : "password"}
+                        autoComplete="new-password"
+                        value={field.state.value}
+                        onBlur={field.handleBlur}
+                        onChange={(e) => field.handleChange(e.target.value)}
+                        aria-invalid={estInvalide}
+                      />
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="icon"
+                        className="text-muted-foreground absolute top-0 right-0 h-full px-3 py-2"
+                        onClick={togglePasswordVisibility}
+                      >
+                        {isPasswordVisible ? (
+                          <EyeOffIcon className="h-4 w-4" />
+                        ) : (
+                          <EyeIcon className="h-4 w-4" />
+                        )}
+                        <span className="sr-only">
+                          Afficher le mot de passe
+                        </span>
+                      </Button>
+                    </div>
+                    {estInvalide && (
+                      <FieldError errors={field.state.meta.errors} />
+                    )}
+                  </Field>
+                );
+              }}
+            </formResetPwd.Field>
+            <formResetPwd.Field name="confirmPassword">
+              {(field) => {
+                const estInvalide =
+                  field.state.meta.isTouched && !field.state.meta.isValid;
+                return (
+                  <Field data-invalid={estInvalide}>
+                    <FieldLabel htmlFor={field.name}>
+                      Confirmer le mot de passe
+                    </FieldLabel>
+                    <div className="relative">
+                      <Input
+                        id={field.name}
+                        name={field.name}
+                        placeholder="••••••••••••••••"
+                        type={isConfirmPasswordVisible ? "text" : "password"}
+                        autoComplete="new-password"
+                        value={field.state.value}
+                        onBlur={field.handleBlur}
+                        onChange={(e) => field.handleChange(e.target.value)}
+                        aria-invalid={estInvalide}
+                      />
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="icon"
+                        className="text-muted-foreground absolute top-0 right-0 h-full px-3 py-2"
+                        onClick={toggleConfirmPasswordVisibility}
+                      >
+                        {isConfirmPasswordVisible ? (
+                          <EyeOffIcon className="h-4 w-4" />
+                        ) : (
+                          <EyeIcon className="h-4 w-4" />
+                        )}
+                        <span className="sr-only">
+                          Afficher la confirmation du mot de passe
+                        </span>
+                      </Button>
+                    </div>
+                    {estInvalide && (
+                      <FieldError errors={field.state.meta.errors} />
+                    )}
+                  </Field>
+                );
+              }}
+            </formResetPwd.Field>
+          </FieldGroup>
+          {erreurServeur && (
+            <p role="alert" className="text-destructive text-sm">
+              {erreurServeur}
             </p>
-          </CardFooter>
-        </Card>
-      </div>
-    </div>
+          )}
+          <Button type="submit" className="w-full mt-5">
+            Réinitialiser le mot de passe
+          </Button>
+        </form>
+      )}
+      <FieldDescription className="text-center">
+        <Link to="/connexion">Retour à la connexion</Link>
+      </FieldDescription>
+    </>
   );
 }
