@@ -61,11 +61,13 @@ export function ReinitialiserMotDePasse() {
 
   if (!uid || !token) {
     return (
-      <Alert className="bg-green-50 text-green-800 dark:bg-green-900 dark:text-green-300">
-        Ce lien de réinitialisation est incomplet ou invalide.
-        <Link to="/connexion" className="font-medium underline">
-          Redemandez un lien.
-        </Link>
+      <Alert variant="destructive">
+        <AlertDescription>
+          Ce lien de réinitialisation est incomplet ou invalide.{" "}
+          <Link to="/mot-de-passe-oublie" className="font-medium underline">
+            Redemandez un lien.
+          </Link>
+        </AlertDescription>
       </Alert>
     );
   }
