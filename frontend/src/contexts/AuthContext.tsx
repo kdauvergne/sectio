@@ -12,7 +12,12 @@ type ValeurContexteAuth = {
   seDeconnecter: () => Promise<void>;
 };
 
-const ROUTES_PUBLIQUES = ["/connexion", "/reset-password"];
+const ROUTES_PUBLIQUES = [
+  "/connexion",
+  "/inscription",
+  "/mot-de-passe-oublie",
+  "/reset-password",
+];
 
 const ContexteAuth = createContext<ValeurContexteAuth | null>(null);
 
