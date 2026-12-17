@@ -21,9 +21,8 @@ function App() {
         <Route path="/connexion" element={<Connexion />} />
         <Route path="/mot-de-passe-oublie" element={<MotDePasseOublie />} />
         <Route path="/inscription" element={<Inscription />} />
+        <Route path="/reset-password" element={<ReinitialiserMotDePasse />} />
       </Route>
-
-      <Route path="/reset-password" element={<ReinitialiserMotDePasse />} />
 
       <Route element={<RouteProtegee />}>
         <Route element={<AppLayout />}>
