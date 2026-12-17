@@ -62,7 +62,7 @@ export function Inscription() {
           password: value.password,
         });
         await seConnecter(value.email, value.password);
-        navigate("/", { replace: true });
+        navigate("/projets", { replace: true });
       } catch {
         setErreurServeur(
           "Impossible de créer le compte. Vérifiez vos informations.",

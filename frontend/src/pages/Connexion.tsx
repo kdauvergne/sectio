@@ -21,7 +21,7 @@ export function Connexion() {
   const emplacement = useLocation();
   const [erreurServeur, setErreurServeur] = useState<string | null>(null);
 
-  const destination = (emplacement.state as { de?: string } | null)?.de ?? "/";
+  const destination = (emplacement.state as { de?: string } | null)?.de ?? "/projets";
 
   const formConnexion = useForm({
     defaultValues: { email: "", password: "" },
