@@ -169,6 +169,16 @@
   );
 }
 
+@utility titre-vitrine {
+  font-size: clamp(1.75rem, 9.2vw, 2.5rem);
+  font-weight: 800;
+  line-height: 1.04;
+  letter-spacing: -0.03em;
+  @media (width >= 40rem) {
+    font-size: clamp(2.5rem, 5vw, 4rem);
+  }
+}
+
 @utility titre-accueil {
   font-size: 32px;
   font-weight: 600;
