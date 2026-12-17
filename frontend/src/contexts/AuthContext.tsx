@@ -13,6 +13,7 @@ type ValeurContexteAuth = {
 };
 
 const ROUTES_PUBLIQUES = [
+  "/",
   "/connexion",
   "/inscription",
   "/mot-de-passe-oublie",

@@ -44,7 +44,7 @@ export function DetailProjet() {
   }
 
   useFilAriane([
-    { libelle: "Projets", url: "/" },
+    { libelle: "Projets", url: "/projets" },
     { libelle: projet?.nom ?? "…" },
   ]);
 

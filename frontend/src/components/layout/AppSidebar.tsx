@@ -98,7 +98,7 @@ export function AppSidebar() {
         <SidebarMenu>
           <SidebarMenuItem>
             <SidebarMenuButton size="lg" asChild>
-              <Link to="/">
+              <Link to="/projets">
                 <div className="flex aspect-square size-7 items-center justify-center rounded-md bg-secondary">
                   <span className="size-2.25 rounded-[2px] bg-primary" />
                 </div>
@@ -126,11 +126,11 @@ export function AppSidebar() {
                 <SidebarMenuItem>
                   <SidebarMenuButton
                     tooltip="Projets"
-                    isActive={pathname === "/"}
+                    isActive={pathname === "/projets"}
                     asChild
                   >
                     <Link
-                      to="/"
+                      to="/projets"
                       aria-expanded={projetsOuverts}
                       onClick={() => changerProjetsOuverts(!projetsOuverts)}
                     >

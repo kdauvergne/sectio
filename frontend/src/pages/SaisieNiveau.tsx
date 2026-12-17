@@ -30,12 +30,12 @@ export function SaisieNiveau() {
   useFilAriane(
     niveau
       ? [
-          { libelle: "Projets", url: "/" },
+          { libelle: "Projets", url: "/projets" },
           { libelle: niveau.projet_nom, url: `/projets/${niveau.projet}` },
           { libelle: niveau.batiment_nom },
           { libelle: niveau.nom },
         ]
-      : [{ libelle: "Projets", url: "/" }],
+      : [{ libelle: "Projets", url: "/projets" }],
   );
 
   if (!identifiantValide) {

@@ -4,8 +4,9 @@ import { ReinitialiserMotDePasse } from "@/pages/ResetPassword";
 import { AuthLayout } from "@/components/layout/AuthLayout";
 import { MotDePasseOublie } from "@/pages/MotDePasseOublie";
 
+import { Accueil } from "@/pages/Accueil";
 import { ListeProjets } from "@/pages/ListeProjets";
-import { Navigate, Route, Routes } from "react-router-dom";
+import { Route, Routes } from "react-router-dom";
 import { RouteProtegee } from "@/components/RouteProtegee";
 import { Inscription } from "@/pages/Inscription";
 import { SaisieNiveau } from "./pages/SaisieNiveau";
@@ -14,6 +15,8 @@ import { DetailProjet } from "./pages/DetailProjet";
 function App() {
   return (
     <Routes>
+      <Route path="/" element={<Accueil />} />
+
       <Route element={<AuthLayout />}>
         <Route path="/connexion" element={<Connexion />} />
         <Route path="/mot-de-passe-oublie" element={<MotDePasseOublie />} />
@@ -24,8 +27,7 @@ function App() {
 
       <Route element={<RouteProtegee />}>
         <Route element={<AppLayout />}>
-          <Route path="/" element={<ListeProjets />} />
-          <Route path="/projets" element={<Navigate to="/" replace />} />
+          <Route path="/projets" element={<ListeProjets />} />
           <Route path="/projets/:id" element={<DetailProjet />} />
           <Route path="/niveaux/:niveauId" element={<SaisieNiveau />} />
         </Route>
