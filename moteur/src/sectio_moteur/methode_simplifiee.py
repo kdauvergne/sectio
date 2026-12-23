@@ -77,9 +77,6 @@ class MethodeSimplifiee(MethodeCalculPoteauInterface):
         - 20 ≤ fck ≤ 50
         - h ≥ 0,15 m
         - d' ≤ min(0,3·h ; 100mm)
-
-        Les valeurs impossibles (dimension nulle, charge négative…) sont
-        signalées d'abord, seules.
         """
         # λ divise par la plus petite dimension : contrôler les valeurs avant.
         liste_violations = lister_valeurs_impossibles(entree)
@@ -275,15 +272,12 @@ def lister_valeurs_impossibles(entree: PoteauInput) -> list[str]:
         if valeur is not None and not valeur > 0:
             violations.append(f"{nom}={valeur} doit être strictement positif")
 
-    charges = {"G": entree.G, "Q": entree.Q}
-    charges_invalides = [
+    violations += [
         f"{nom}={valeur} ne peut pas être négatif"
-        for nom, valeur in charges.items()
+        for nom, valeur in (("G", entree.G), ("Q", entree.Q))
         if not valeur >= 0
     ]
-    if charges_invalides:
-        violations.extend(charges_invalides)
-    elif entree.G + entree.Q == 0:
+    if entree.G == 0 and entree.Q == 0:
         violations.append("G et Q ne peuvent pas être nuls tous les deux")
 
     return violations

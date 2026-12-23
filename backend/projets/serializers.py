@@ -107,11 +107,12 @@ class PoteauSerializer(serializers.ModelSerializer):
         """Mêmes règles que le moteur, pour refuser la saisie avant l'enregistrement."""
         erreurs = {}
 
+        libelles = {"b": "b", "h": "h", "diametre": "D", "L0": "L0", "d_prime": "d'"}
         # « not x > 0 » plutôt que « x <= 0 » : rejette aussi NaN.
-        for champ in ("b", "h", "diametre", "L0", "d_prime"):
+        for champ, libelle in libelles.items():
             valeur = self._valeur(attrs, champ)
             if valeur is not None and not valeur > 0:
-                erreurs[champ] = f"{champ} doit être strictement positif."
+                erreurs[champ] = f"{libelle} doit être strictement positif."
 
         charges = {champ: self._valeur(attrs, champ) for champ in ("G", "Q")}
         for champ, valeur in charges.items():
