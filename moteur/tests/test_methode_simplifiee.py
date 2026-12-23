@@ -4,6 +4,7 @@ import pytest
 
 from sectio_moteur.exceptions import (
     DimensionsManquantesException,
+    MethodeNonApplicableException,
     SectionInsuffisanteException,
     TypeSectionInvalideException,
 )
@@ -151,3 +152,38 @@ class TestEstApplicable:
 
         assert violations != []
         assert any("fck" in v for v in violations)
+
+
+class TestValeursImpossibles:
+    @pytest.mark.parametrize("valeur", [0, -0.3])
+    @pytest.mark.parametrize("champ", ["b", "h", "L0", "d_prime", "fyk"])
+    def test_valeur_non_positive_rejetee(self, creer_entree, champ, valeur):
+        with pytest.raises(MethodeNonApplicableException) as erreur:
+            MethodeSimplifiee().calculer(creer_entree(**{champ: valeur}))
+        assert len(erreur.value.conditions_violees) == 1
+        assert "strictement positif" in erreur.value.conditions_violees[0]
+
+    @pytest.mark.parametrize("valeur", [0, -0.4])
+    def test_diametre_non_positif_rejete(self, creer_entree, valeur):
+        entree = creer_entree(
+            type_section=TYPE_CIRCULAIRE, b=None, h=None, diametre=valeur
+        )
+        with pytest.raises(MethodeNonApplicableException, match="D="):
+            MethodeSimplifiee().calculer(entree)
+
+    @pytest.mark.parametrize("champ", ["G", "Q"])
+    def test_charge_negative_rejetee(self, creer_entree, champ):
+        with pytest.raises(MethodeNonApplicableException, match=f"{champ}=-500"):
+            MethodeSimplifiee().calculer(creer_entree(**{champ: -500}))
+
+    def test_charges_toutes_deux_nulles_rejetees(self, creer_entree):
+        with pytest.raises(MethodeNonApplicableException, match="G et Q"):
+            MethodeSimplifiee().calculer(creer_entree(G=0, Q=0))
+
+    @pytest.mark.parametrize("champ", ["G", "Q"])
+    def test_une_seule_charge_nulle_acceptee(self, creer_entree, champ):
+        assert MethodeSimplifiee().est_applicable(creer_entree(**{champ: 0})) == []
+
+    def test_verifier_rejette_aussi(self, creer_entree):
+        with pytest.raises(MethodeNonApplicableException):
+            MethodeSimplifiee().verifier(10.0, creer_entree(b=0))

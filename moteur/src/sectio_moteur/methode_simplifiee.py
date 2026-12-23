@@ -77,8 +77,15 @@ class MethodeSimplifiee(MethodeCalculPoteauInterface):
         - 20 ≤ fck ≤ 50
         - h ≥ 0,15 m
         - d' ≤ min(0,3·h ; 100mm)
+
+        Les valeurs impossibles (dimension nulle, charge négative…) sont
+        signalées d'abord, seules.
         """
-        liste_violations = []
+        # λ divise par la plus petite dimension : contrôler les valeurs avant.
+        liste_violations = lister_valeurs_impossibles(entree)
+        if liste_violations:
+            return liste_violations
+
         lambda_ = calculer_lambda(entree)
 
         dim_ref = plus_petite_dimension(entree)
@@ -245,6 +252,41 @@ Rôle dans le moteur : λ, α, kh, ks sont les 4 coefficients qui composent NRd 
 α, kh et ks sont des coefficients correcteurs de la norme EC2, qui ajustent la résistance théorique du poteau pour tenir compte du flambement (α), de l'épaisseur du poteau (kh) et du type d'acier (ks).
 Sans eux, impossible d'écrire l'équation en As.
 """
+
+
+def lister_valeurs_impossibles(entree: PoteauInput) -> list[str]:
+    """Valeurs sans sens physique, quelle que soit la méthode de calcul.
+
+    Une dimension absente (None) n'est pas signalée ici : calculer_lambda()
+    lève DimensionsManquantesException.
+    """
+    violations = []
+
+    strictement_positives = {
+        "b": entree.b,
+        "h": entree.h,
+        "D": entree.diametre,
+        "L0": entree.L0,
+        "d'": entree.d_prime,
+        "fyk": entree.fyk,
+    }
+    # « not x > 0 » plutôt que « x <= 0 » : rejette aussi NaN.
+    for nom, valeur in strictement_positives.items():
+        if valeur is not None and not valeur > 0:
+            violations.append(f"{nom}={valeur} doit être strictement positif")
+
+    charges = {"G": entree.G, "Q": entree.Q}
+    charges_invalides = [
+        f"{nom}={valeur} ne peut pas être négatif"
+        for nom, valeur in charges.items()
+        if not valeur >= 0
+    ]
+    if charges_invalides:
+        violations.extend(charges_invalides)
+    elif entree.G + entree.Q == 0:
+        violations.append("G et Q ne peuvent pas être nuls tous les deux")
+
+    return violations
 
 
 def grandeurs_communes(entree: PoteauInput) -> GrandeursCommunes:

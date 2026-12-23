@@ -409,3 +409,68 @@ def test_patch_partiel_refuse_de_vider_une_dimension(client, utilisateur, niveau
     )
 
     assert reponse.status_code == 400
+
+
+@pytest.mark.django_db
+@pytest.mark.parametrize(
+    "champ, valeur",
+    [
+        ("b", 0),
+        ("b", -0.3),
+        ("h", 0),
+        ("diametre", 0),
+        ("L0", 0),
+        ("d_prime", 0),
+        ("G", -500),
+        ("Q", -1),
+    ],
+)
+def test_valeur_impossible_refusee(client, utilisateur, niveau, champ, valeur):
+    client.force_login(utilisateur)
+    reponse = client.post(
+        "/api/poteaux/",
+        {**ligne_poteau(niveau, "P1"), champ: valeur},
+        content_type="application/json",
+    )
+
+    assert reponse.status_code == 400
+    assert list(reponse.json()) == [champ]
+    assert Poteau.objects.count() == 0
+
+
+@pytest.mark.django_db
+def test_charges_toutes_deux_nulles_refusees(client, utilisateur, niveau):
+    client.force_login(utilisateur)
+    reponse = client.post(
+        "/api/poteaux/",
+        {**ligne_poteau(niveau, "P1"), "G": 0, "Q": 0},
+        content_type="application/json",
+    )
+
+    assert reponse.status_code == 400
+    assert list(reponse.json()) == ["G"]
+
+
+@pytest.mark.django_db
+def test_patch_annulant_la_derniere_charge_refuse(client, utilisateur, poteau):
+    poteau.Q = 0
+    poteau.save()
+
+    client.force_login(utilisateur)
+    reponse = client.patch(
+        f"/api/poteaux/{poteau.pk}/", {"G": 0}, content_type="application/json"
+    )
+
+    assert reponse.status_code == 400
+
+
+@pytest.mark.django_db
+def test_poteau_invalide_deja_en_base_signale_en_echec(client, utilisateur, poteau):
+    poteau.b = 0
+    poteau.save()
+
+    client.force_login(utilisateur)
+    reponse = client.post(f"/api/niveaux/{poteau.niveau_id}/calculer/")
+
+    assert reponse.status_code == 201
+    assert len(reponse.json()["echecs"]) == 1
