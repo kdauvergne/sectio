@@ -135,3 +135,46 @@ jobs:
 
       - name: Build (tsc + vite)
         run: npm run build
+
+  # Job séparé : une faille publiée dans la nuit ne masque pas le résultat des tests.
+  audit:
+    name: Audit des dépendances
+    if: github.event_name == 'pull_request' || github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+
+    env:
+      # Sans pip dans l'environnement, seules les dépendances du projet sont auditées.
+      POETRY_VIRTUALENVS_OPTIONS_NO_PIP: "true"
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.14"
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+
+      - name: Installer Poetry
+        run: pipx install poetry
+
+      # --skip-editable écarte sectio-moteur, paquet local absent de PyPI.
+      - name: Backend (pip-audit)
+        working-directory: backend
+        run: |
+          poetry install
+          pipx run pip-audit --skip-editable --path "$(poetry run python -c 'import sysconfig; print(sysconfig.get_path("purelib"))')"
+
+      - name: Moteur (pip-audit)
+        if: ${{ !cancelled() }}
+        working-directory: moteur
+        run: |
+          poetry install
+          pipx run pip-audit --skip-editable --path "$(poetry run python -c 'import sysconfig; print(sysconfig.get_path("purelib"))')"
+
+      - name: Frontend (npm audit)
+        if: ${{ !cancelled() }}
+        working-directory: frontend
+        run: npm audit --audit-level=high
