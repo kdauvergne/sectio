@@ -14,6 +14,9 @@ const CHAMPS_MODIFIABLES = [
   "Q",
 ] as const;
 
+/** Limite de l'API : PoteauListSerializer.MAX_ELEMENTS. */
+const TAILLE_LOT = 100;
+
 /** POST /api/poteaux/  création en lot*/
 export async function creerPoteaux(
   poteaux: NouveauPoteau[],
@@ -43,7 +46,7 @@ function estModifie(ligne: SaisiePoteau, poteau: Poteau): boolean {
 /**
  * Applique les écarts entre le tableau et les poteaux enregistrés.
  * Les suppressions passent d'abord pour libérer leurs repères.
- * Non atomique : seule la création en lot, envoyée en dernier, l'est.
+ * Non atomique : chaque lot de création l'est, pas l'ensemble.
  */
 export async function enregistrerPoteaux(
   niveauId: number,
@@ -62,13 +65,10 @@ export async function enregistrerPoteaux(
     }
   }
 
-  const nouveaux = lignes.filter(({ id }) => id === undefined);
-  if (nouveaux.length > 0) {
-    await creerPoteaux(
-      nouveaux.map(({ id: _id, ...champs }) => ({
-        ...champs,
-        niveau: niveauId,
-      })),
-    );
+  const nouveaux = lignes
+    .filter(({ id }) => id === undefined)
+    .map(({ id: _id, ...champs }) => ({ ...champs, niveau: niveauId }));
+  for (let debut = 0; debut < nouveaux.length; debut += TAILLE_LOT) {
+    await creerPoteaux(nouveaux.slice(debut, debut + TAILLE_LOT));
   }
 }

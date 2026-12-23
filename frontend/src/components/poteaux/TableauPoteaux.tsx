@@ -59,6 +59,10 @@ const COLONNES = [
   { libelle: "", largeur: "w-11" },
 ];
 
+function libelleChamp(colonne: string, index: number): string {
+  return `${colonne}, ligne ${index + 1}`;
+}
+
 function versLignes(poteaux: Poteau[]): SaisiePoteau[] {
   if (poteaux.length === 0) return [{ ...LIGNE_VIDE }];
   return poteaux.map(
@@ -145,6 +149,7 @@ export function TableauPoteaux({ niveauId, poteaux }: Props) {
                           const estInvalide =
                             field.state.meta.isTouched &&
                             !field.state.meta.isValid;
+                          const idErreur = `${field.name}-erreur`;
                           return (
                             <>
                               <Input
@@ -155,11 +160,18 @@ export function TableauPoteaux({ niveauId, poteaux }: Props) {
                                 onChange={(e) =>
                                   field.handleChange(e.target.value)
                                 }
+                                aria-label={libelleChamp("Repère", index)}
                                 aria-invalid={estInvalide}
+                                aria-describedby={
+                                  estInvalide ? idErreur : undefined
+                                }
                                 className="h-8 px-1.5 font-medium"
                               />
                               {estInvalide && (
-                                <p className="text-destructive mt-1 text-xs">
+                                <p
+                                  id={idErreur}
+                                  className="text-destructive mt-1 text-xs"
+                                >
                                   {field.state.meta.errors[0]?.message}
                                 </p>
                               )}
@@ -186,7 +198,10 @@ export function TableauPoteaux({ niveauId, poteaux }: Props) {
                               );
                             }}
                           >
-                            <SelectTrigger className="h-8 w-full">
+                            <SelectTrigger
+                              aria-label={libelleChamp("Section", index)}
+                              className="h-8 w-full"
+                            >
                               <SelectValue />
                             </SelectTrigger>
                             <SelectContent>
@@ -214,6 +229,7 @@ export function TableauPoteaux({ niveauId, poteaux }: Props) {
                               {(field) => (
                                 <ChampNumerique
                                   field={field}
+                                  libelle={libelleChamp("b (m)", index)}
                                   disabled={typeSection !== "rectangulaire"}
                                 />
                               )}
@@ -225,6 +241,7 @@ export function TableauPoteaux({ niveauId, poteaux }: Props) {
                               {(field) => (
                                 <ChampNumerique
                                   field={field}
+                                  libelle={libelleChamp("h (m)", index)}
                                   disabled={typeSection !== "rectangulaire"}
                                 />
                               )}
@@ -236,6 +253,7 @@ export function TableauPoteaux({ niveauId, poteaux }: Props) {
                               {(field) => (
                                 <ChampNumerique
                                   field={field}
+                                  libelle={libelleChamp("D (m)", index)}
                                   disabled={typeSection !== "circulaire"}
                                 />
                               )}
@@ -247,25 +265,45 @@ export function TableauPoteaux({ niveauId, poteaux }: Props) {
 
                     <TableCell className="px-2 py-1">
                       <form.Field name={`poteaux[${index}].L0`}>
-                        {(field) => <ChampNumerique field={field} />}
+                        {(field) => (
+                          <ChampNumerique
+                            field={field}
+                            libelle={libelleChamp("L₀ (m)", index)}
+                          />
+                        )}
                       </form.Field>
                     </TableCell>
 
                     <TableCell className="px-2 py-1">
                       <form.Field name={`poteaux[${index}].d_prime`}>
-                        {(field) => <ChampNumerique field={field} />}
+                        {(field) => (
+                          <ChampNumerique
+                            field={field}
+                            libelle={libelleChamp("d' (m)", index)}
+                          />
+                        )}
                       </form.Field>
                     </TableCell>
 
                     <TableCell className="px-2 py-1">
                       <form.Field name={`poteaux[${index}].G`}>
-                        {(field) => <ChampNumerique field={field} />}
+                        {(field) => (
+                          <ChampNumerique
+                            field={field}
+                            libelle={libelleChamp("G (kN)", index)}
+                          />
+                        )}
                       </form.Field>
                     </TableCell>
 
                     <TableCell className="px-2 py-1">
                       <form.Field name={`poteaux[${index}].Q`}>
-                        {(field) => <ChampNumerique field={field} />}
+                        {(field) => (
+                          <ChampNumerique
+                            field={field}
+                            libelle={libelleChamp("Q (kN)", index)}
+                          />
+                        )}
                       </form.Field>
                     </TableCell>
 
