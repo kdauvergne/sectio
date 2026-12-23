@@ -103,6 +103,25 @@ class PoteauSerializer(serializers.ModelSerializer):
             return getattr(self.instance, champ)
         return None
 
+    def _valeurs_impossibles(self, attrs) -> dict[str, str]:
+        """Mêmes règles que le moteur, pour refuser la saisie avant l'enregistrement."""
+        erreurs = {}
+
+        # « not x > 0 » plutôt que « x <= 0 » : rejette aussi NaN.
+        for champ in ("b", "h", "diametre", "L0", "d_prime"):
+            valeur = self._valeur(attrs, champ)
+            if valeur is not None and not valeur > 0:
+                erreurs[champ] = f"{champ} doit être strictement positif."
+
+        charges = {champ: self._valeur(attrs, champ) for champ in ("G", "Q")}
+        for champ, valeur in charges.items():
+            if not valeur >= 0:
+                erreurs[champ] = f"{champ} ne peut pas être négatif."
+        if charges["G"] == 0 and charges["Q"] == 0:
+            erreurs["G"] = "G et Q ne peuvent pas être nuls tous les deux."
+
+        return erreurs
+
     def validate(self, attrs):
         type_section = self._valeur(attrs, "type_section")
 
@@ -118,6 +137,10 @@ class PoteauSerializer(serializers.ModelSerializer):
             raise serializers.ValidationError(
                 "Une section circulaire exige le diamètre."
             )
+
+        erreurs = self._valeurs_impossibles(attrs)
+        if erreurs:
+            raise serializers.ValidationError(erreurs)
 
         return attrs
 

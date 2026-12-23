@@ -53,6 +53,14 @@ export const schemaPoteau = z
         message: "Le diamètre est obligatoire",
       });
     }
+
+    if (valeurs.G === 0 && valeurs.Q === 0) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["G"],
+        message: "G et Q ne peuvent pas être nuls tous les deux",
+      });
+    }
   });
 
 export type SaisiePoteau = z.infer<typeof schemaPoteau>;

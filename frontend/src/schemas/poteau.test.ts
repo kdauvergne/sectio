@@ -52,8 +52,10 @@ describe("schemaPoteau", () => {
     ).toEqual(["b", "L0", "d_prime", "G", "Q"]);
   });
 
-  it("accepte des charges à zéro", () => {
-    expect(champsEnErreur({ ...RECTANGULAIRE, G: 0, Q: 0 })).toEqual([]);
+  it("accepte G ou Q à zéro, mais pas les deux", () => {
+    expect(champsEnErreur({ ...RECTANGULAIRE, G: 0 })).toEqual([]);
+    expect(champsEnErreur({ ...RECTANGULAIRE, Q: 0 })).toEqual([]);
+    expect(champsEnErreur({ ...RECTANGULAIRE, G: 0, Q: 0 })).toEqual(["G"]);
   });
 
   it("limite le repère à 8 caractères, espaces autour exclus", () => {
