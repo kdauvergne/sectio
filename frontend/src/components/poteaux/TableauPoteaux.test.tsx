@@ -47,4 +47,59 @@ describe("TableauPoteaux", () => {
     expect(screen.getByText(/Certaines cellules sont incorrectes/)).toBeTruthy();
     expect(enregistrerPoteaux).not.toHaveBeenCalled();
   });
+
+  it("nomme chaque champ par sa colonne et sa ligne", async () => {
+    const utilisateur = afficherTableau();
+    await utilisateur.click(
+      screen.getByRole("button", { name: "Ajouter un poteau" }),
+    );
+
+    const noms = [
+      ...screen.getAllByRole("textbox"),
+      ...screen.getAllByRole("combobox"),
+      ...screen.getAllByRole("spinbutton"),
+    ].map((champ) => champ.getAttribute("aria-label"));
+
+    const colonnes = [
+      "Repère",
+      "Section",
+      "b (m)",
+      "h (m)",
+      "D (m)",
+      "L₀ (m)",
+      "d' (m)",
+      "G (kN)",
+      "Q (kN)",
+    ];
+    expect(noms.toSorted()).toEqual(
+      colonnes
+        .flatMap((colonne) => [`${colonne}, ligne 1`, `${colonne}, ligne 2`])
+        .toSorted(),
+    );
+  });
+
+  it("relie chaque message d'erreur à son champ", async () => {
+    const utilisateur = afficherTableau();
+    const repere = { name: "Repère, ligne 1" };
+    expect(
+      screen.getByRole("textbox", repere).hasAttribute("aria-describedby"),
+    ).toBe(false);
+
+    await utilisateur.click(
+      screen.getByRole("button", { name: "Enregistrer le niveau" }),
+    );
+
+    expect(
+      await screen.findByRole("textbox", {
+        ...repere,
+        description: "Le repère est obligatoire",
+      }),
+    ).toBeTruthy();
+    expect(
+      screen.getByRole("spinbutton", {
+        name: "G (kN), ligne 1",
+        description: "Obligatoire",
+      }),
+    ).toBeTruthy();
+  });
 });
